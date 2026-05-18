@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body {
+
+            background: linear-gradient(to right, #eef2f3, #dfe9f3);
+
+        }
+
+        .card:hover {
+
+            transform: scale(1.03);
+
+            transition: 0.3s;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <nav class="navbar navbar-dark bg-dark shadow">
+
+        <div class="container-fluid">
+
+            <span class="navbar-brand mb-0 h1">
+
+                🎓 Student Performance Analytics System
+
+            </span>
+
+            <a href="/logout" class="btn btn-danger">
+
+                Logout
+
+            </a>
+
+        </div>
+
+    </nav>
+
+    <!-- Main Container -->
+
+    <div class="container mt-5">
+
+        <!-- Heading -->
+
+        {% with messages = get_flashed_messages() %}
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="alert alert-success alert-dismissible fade show">
+
+                {{ message }}
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endwith %}
+
+        <h1 class="text-primary mb-4">
+
+            Student Analytics Dashboard 📊
+
+        </h1>
+
+        <!-- Statistics Cards -->
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+
+                <div class="card shadow-lg border-0 rounded-4 p-4 text-center">
+
+                    <h4>👨‍🎓 Total Students</h4>
+
+                    <h2 class="display-5 fw-bold text-primary">
+
+                        {{ total_students }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="card shadow-lg border-0 rounded-4 p-4 text-center">
+
+                    <h4>📊 Average Marks</h4>
+
+                    <h2 class="display-5 fw-bold text-primary">
+
+                        {{ average_marks }}%
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="card shadow-lg border-0 rounded-4 p-4 text-center">
+
+                    <h4>🏆 Pass Percentage</h4>
+
+                    <h2 class="display-5 fw-bold text-primary">
+
+                        {{ pass_percentage }}%
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Add Student Button -->
+
+        <a href="/add-student" class="btn btn-primary mt-4">
+
+            Add Student
+
+        </a>
+
+        <!-- Student Records -->
+
+        <div class="card shadow-lg border-0 rounded-4 p-4 mt-5">
+
+            <h3 class="mb-4">
+
+                Student Records 📋
+
+            </h3>
+
+            <!-- Search -->
+
+            <input
+                type="text"
+                id="searchInput"
+                class="form-control mb-4"
+                placeholder="Search Student..."
+            >
+
+            <!-- Table -->
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-primary">
+
+                        <tr>
+
+                            <th>Name</th>
+                            <th>Roll</th>
+                            <th>Python</th>
+                            <th>Java</th>
+                            <th>DBMS</th>
+                            <th>Statistics</th>
+                            <th>Activity</th>
+                            <th>Attendance</th>
+                            <th>Prediction</th>
+                            <th>Profile</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in students %}
+
+                        <tr>
+
+                            <td>{{ student[1] }}</td>
+
+                            <td>{{ student[2] }}</td>
+
+                            <td>{{ student[3] }}</td>
+
+                            <td>{{ student[4] }}</td>
+
+                            <td>{{ student[5] }}</td>
+
+                            <td>{{ student[6] }}</td>
+
+                            <td>{{ student[7] }}</td>
+
+                            <td>
+
+                                {{ student[8] }}%
+
+                                {% if student[8] < 75 %}
+
+                                    <span class="badge bg-danger">
+
+                                        Low Attendance
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% set avg = (student[3] + student[4] + student[5] + student[6]) / 4 %}
+
+                                {% if avg >= 85 %}
+
+                                    <span class="badge bg-success">
+
+                                        Excellent 🌟
+
+                                    </span>
+
+                                {% elif avg >= 70 %}
+
+                                    <span class="badge bg-primary">
+
+                                        Good 👍
+
+                                    </span>
+
+                                {% elif avg >= 50 %}
+
+                                    <span class="badge bg-warning text-dark">
+
+                                        Average ⚠️
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+
+                                        Needs Improvement ❌
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="/student/{{ student[0] }}"
+                                   class="btn btn-dark btn-sm">
+
+                                    View Profile
+
+                                </a>
+
+                            </td>
+                            <td>
+
+    <a href="/edit-student/{{ student[0] }}"
+       class="btn btn-warning btn-sm">
+
+        Edit
+
+    </a>
+
+</td>
+<td>
+
+<a
+    href="/delete-student/{{ student[0] }}"
+    class="btn btn-danger btn-sm"
+
+    onclick="return confirm('Are you sure you want to delete this student?')"
+>
+
+    Delete
+
+</a>
+
+</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Subject Chart -->
+
+<div class="card shadow-lg border-0 rounded-4 p-4 mt-5">
+
+    <h3 class="mb-4">
+
+        Student Marks Analysis 📊
+
+    </h3>
+
+    <canvas id="marksChart"></canvas>
+
+</div>
+
+<!-- Pie Chart -->
+
+<div class="card shadow-lg border-0 rounded-4 p-4 mt-5 mb-5">
+
+    <h3 class="mb-4">
+
+        Performance Distribution 📈
+
+    </h3>
+
+    <div style="max-width: 500px; margin: auto;">
+
+        <canvas id="performanceChart"></canvas>
+
+    </div>
+
+</div>
+
+    </div>
+
+    <!-- Footer -->
+
+    <footer class="bg-dark text-white text-center p-3 mt-5">
+
+        Developed by Purva Agale 🚀
+
+    </footer>
+
+    <!-- Subject Chart -->
+
+    <script>
+
+        const ctx = document.getElementById('marksChart');
+
+        new Chart(ctx, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: {{ subjects | tojson }},
+
+                datasets: [{
+
+                    label: 'Average Subject Marks',
+
+                    data: {{ subject_marks | tojson }},
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+                        max: 100
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+    <!-- Pie Chart -->
+
+    <script>
+
+        const performanceCtx = document.getElementById('performanceChart');
+
+        new Chart(performanceCtx, {
+
+            type: 'pie',
+
+            data: {
+
+                labels: [
+
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Needs Improvement'
+
+                ],
+
+                datasets: [{
+
+                    data: [
+
+                        {{ excellent_count }},
+
+                        {{ good_count }},
+
+                        {{ average_count }},
+
+                        {{ needs_improvement_count }}
+
+                    ]
+
+                }]
+
+            }
+
+        });
+
+    </script>
+
+    <!-- Search Script -->
+
+    <script>
+
+        const searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("keyup", function () {
+
+            const filter = searchInput.value.toLowerCase();
+
+            const rows = document.querySelectorAll("table tbody tr");
+
+            rows.forEach(row => {
+
+                const name = row.cells[0].textContent.toLowerCase();
+
+                if (name.includes(filter)) {
+
+                    row.style.display = "";
+
+                } else {
+
+                    row.style.display = "none";
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
